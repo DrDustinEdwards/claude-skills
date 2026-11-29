@@ -1,15 +1,11 @@
 {
   "name": "ops-guards",
   "version": "0.1.0",
-  "description": "Three guards for tabs and drivers: one heavy install or build at a time across sessions, secrets never reach the model, and no force push, git clean -x or junction-following delete.",
-  "author": { "name": "Dustin Edwards" },
+  "description": "Two guards for tabs and drivers: secrets never reach the model, and no force push, git clean -x or junction-following delete.",
+  "author": {
+    "name": "Dustin Edwards"
+  },
   "userConfig": {
-    "heavyLock": {
-      "type": "boolean",
-      "title": "Heavy-work lock",
-      "description": "Make installs and builds wait their turn across tabs and the nightly scheduler.",
-      "default": true
-    },
     "redaction": {
       "type": "boolean",
       "title": "Key redaction",

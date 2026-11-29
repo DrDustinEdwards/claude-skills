@@ -11,7 +11,6 @@ import {
   FORCE_PUSH_DENY,
   GIT_CLEAN_X_DENY,
 } from '../plugins/ops-guards/hooks/lib/guard.mjs';
-import { isHeavy } from '../plugins/ops-guards/hooks/lib/heavy.mjs';
 import { findNodeModulesLink } from '../plugins/ops-guards/hooks/junctions.mjs';
 import { mkdtempSync, mkdirSync, symlinkSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -123,38 +122,4 @@ test('the junction probe finds a node_modules link without following it', () => 
 test('isForcePush ignores non-push verbs', () => {
   assert.equal(isForcePush(['git', 'fetch', '--force']), false);
   assert.equal(isForcePush(['git', 'push', '-n']), false);
-});
-
-test('heavy work is installs and builds, not tests or lint', () => {
-  const heavy = [
-    'npm ci',
-    'npm install',
-    'npm i',
-    'npm install --no-audit',
-    'pnpm install',
-    'yarn add left-pad',
-    'npm run build',
-    'npm run build:prod',
-    'yarn build',
-    'npx playwright install chromium',
-    'npx vite build',
-    'cd C:/w/wt && npm ci',
-    'git pull; npm install',
-    'bash -c "npm ci && npm run build"',
-  ];
-  const light = [
-    'npm test',
-    'npm run test',
-    'npm run validate',
-    'npm run lint',
-    'npx playwright test',
-    'npx vitest run',
-    'git status',
-    'echo npm ci',
-    'npm run buildtools',
-    'npm config get cache',
-  ];
-  for (const c of heavy) assert.equal(isHeavy(c), true, `heavy: ${c}`);
-  for (const c of light) assert.equal(isHeavy(c), false, `light: ${c}`);
-  assert.equal(heavy.length + light.length, 24, 'count of commands judged');
 });

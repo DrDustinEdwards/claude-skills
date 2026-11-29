@@ -125,6 +125,5 @@ test('isSecretPath names the tool-call paths', () => {
   assert.equal(isSecretPath('/home/u/.capsid/agent-x.key'), true);
   assert.equal(isSecretPath('C:\\dev\\repo\\.mcp.json'), true);
   assert.equal(isSecretPath('C:\\dev\\repo\\mcp.json.example'), false);
-  assert.equal(isSecretPath('C:\\Users\\email\\.capsid\\overnight-heavy.lock'), false);
   assert.equal(isSecretPath(undefined), false);
 });
