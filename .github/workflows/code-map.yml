@@ -23,7 +23,7 @@ jobs:
     # A called workflow holds no more than this job grants: the write lets it push code-map.json to the code-map branch.
     permissions:
       contents: write
-    uses: DrDustinEdwards/devkit/.github/workflows/code-map.yml@e20c18f6c773858720edbf0bdf1405ac677a334e # v0.70.1
+    uses: DrDustinEdwards/devkit/.github/workflows/code-map.yml@5703f76fe8720625004dbf9d12e395f4b46fb412 # v0.72.0
     with:
       npm-cache: false
       install: npm i --no-save typescript@5.9.3
