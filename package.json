@@ -3,12 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Versioned Claude Code skills and commands, plus the model-refresh loop that keeps them current.",
+  "description": "Versioned Claude Code skills, commands and the ops-guards plugin.",
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "validate": "node scripts/validate-skills.mjs",
-    "guides": "node scripts/model-guides.mjs",
-    "guides:check": "node scripts/model-guides.mjs --dry-run --json"
+    "validate": "node scripts/validate-skills.mjs"
   },
   "license": "UNLICENSED"
 }
