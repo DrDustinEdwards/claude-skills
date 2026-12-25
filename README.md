@@ -1,8 +1,7 @@
 # claude-skills
 
-Version control for the Claude Code steering layer: the skills and commands that
-run on this machine, plus the loop that keeps them current with how the models
-actually behave.
+Version control for the Claude Code steering layer: candidate skills, commands and
+the ops-guards plugin.
 
 ## These files are executed, not documented
 
@@ -22,12 +21,6 @@ rule changed or who changed it.
 skills/<name>/SKILL.md        one skill per directory, loaded by name
 skills/_candidates/<name>/    proposed skills, not loaded (see below)
 commands/<name>.md            slash commands, invoked as /<name>
-guides/<model>.md             fetched vendor prompting guides, one per model
-guides/_state.json            per-guide url, sha256, fetched_at, changed_at
-scripts/model-guides.mjs      fetches the guides, reports which changed
-scripts/line-scope.mjs        the refusal rules of model-refresh, as testable code
-scripts/validate-skills.mjs   refuses a skill missing an L1 field
-MANIFEST.json                 which files model-refresh may rewrite, and what is vendored
 plugins/ops-guards/           the key redaction and command guard hooks
 test/                         node --test, no network, no secrets
 ```
@@ -77,11 +70,6 @@ in CI, so a skill that does not carry its metadata cannot merge. It applies to
 `skills/_candidates/` on exactly the same terms: a candidate that skips the
 format is not a candidate, it is a file.
 
-Vendored skills are validated and never rewritten. That is the one asymmetry in
-the format, and the reason is in "Why the vendor skills are not owned" below: the
-next upstream update lands on top of whatever was edited locally, so a validator
-finding on a vendored skill is a report, not a repair.
-
 ## Candidate skills, and how status changes
 
 `skills/_candidates/<name>/` holds skills a driver proposed from one run's
@@ -97,66 +85,16 @@ Neither one is something a session does to its own working copy on the strength
 of the skill having worked once: the evidence is recorded in Capsid, a pull
 request cites it, a human merges it.
 
-## The model-refresh loop
+## Where the other skills are
 
-Vendors change model behavior faster than a prompt library gets reread, so a rule
-written to hold down an old model's habit becomes a rule that fights the new one.
-The loop closes that gap:
-
-1. `npm run guides` fetches the models overview and each model's prompting guide,
-   stores it, and reports which hashes moved. The guide file holds fetched bytes
-   only, so its hash is the hash of the document; `fetched_at` lives in
-   `_state.json` and does not perturb the hash.
-2. `.github/workflows/guides.yml` checks every Monday and opens the issue
-   `skills: guides changed` when a hash changed or a new model appeared. A week
-   where nothing changed posts nothing.
-3. The `model-refresh` skill reads the guide and proposes edits to owned files.
-4. It opens a pull request. **Nothing applies without the merge.**
-
-### What it may rewrite, and what it must not
-
-Only model-facing calibration: output formatting, verbosity, update frequency,
-effort hints, thinking and tool-call phrasing. Before any edit it asks three
-questions, and one no is a refusal:
-
-1. Does anything outside the prompt fail when this line is violated (a hook, a
-   gate, a scrubber, a test)? Then it is a gate.
-2. Does it govern the assistant's chat responses, rather than a shipped artifact
-   (code, copy, commit messages, email, UI text)?
-3. Is it free of a ruling's fingerprints (a date, a measurement, a citation)?
-
-`scripts/line-scope.mjs` implements those questions and `test/line-scope.test.mjs`
-drives them against planted lines, including project em dash rules, which a
-formatting guide would otherwise read as fair game and which a hook or a
-scrubber enforces.
-
-The asymmetry is deliberate. A stale calibration line costs a slightly worse
-response. A deleted ruling costs a rule nobody notices is gone until the thing it
-prevented happens again.
-
-## Why the vendor skills are not owned
-
-Skills from marketplaces or upstream repos (Cloudflare, Taste, Impeccable) no
-longer live here. Since 2026-10-18 they are uploaded to the Claude account, which
-syncs them to every machine and every cloud session; the review that chose them is
-in the Capsid project files (skills/skills-full-review-2026-10-18.md). Copies here
-loaded beside the account versions under the same names and went stale first.
-
-The one skill here is locally authored and owned: `model-refresh`. The personal
-and project-specific skills (a workflow skill, `foxing`, `recova`) live in a
-separate private repo and are loaded beside it.
-
-If a vendor skill is ever brought back, list it in `MANIFEST.json` under
-`vendored`. `model-refresh` never edits a listed skill, for a practical reason:
-the next upstream update overwrites a local edit, so a rewrite there reads as a
-change that took and did not. The validator still checks it and marks it
-vendored, so a clobbered L1 block is loud rather than quiet.
+Skills are uploaded to the Claude account, which syncs them to every machine and
+every cloud session. The review that chose the vendor skills is in the Capsid
+project files (skills/skills-full-review-2026-10-18.md). Copies here loaded beside
+the account versions under the same names and went stale first.
 
 ## Running it
 
 ```
 npm test              the full suite, no network
 npm run validate      refuse any skill missing an L1 field
-npm run guides        fetch and report what changed
-npm run guides:check  report without writing
 ```

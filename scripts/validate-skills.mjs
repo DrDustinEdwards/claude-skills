@@ -5,7 +5,7 @@
 // skill missing an L1 field and runs in CI, which is what makes the format a
 // format instead of a README section.
 //
-// FAIL CLOSED, the same way line-scope.mjs does. The frontmatter parser below
+// FAIL CLOSED. The frontmatter parser below
 // understands exactly the subset the format uses and refuses everything else,
 // because a parser that guesses at YAML it does not understand turns a malformed
 // header into a passing one.

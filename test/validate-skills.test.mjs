@@ -167,8 +167,6 @@ test('every skill and command in the repo validates', () => {
     failures.map((f) => `${f.path}: ${f.errors.join('; ')}`),
     [],
   );
-  const kinds = new Set(report.entries.map((e) => e.kind));
-  assert.ok(kinds.has('skill'), 'expected the live skills to be read');
   assert.equal(report.ok, true);
 });
 
