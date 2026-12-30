@@ -18,4 +18,4 @@ concurrency:
 
 jobs:
   workflow-audit:
-    uses: DrDustinEdwards/devkit/.github/workflows/workflow-audit.yml@d4e5cd35a5978e7a86d5d26d77a8c4111a4b08d1 # v1.1.0
+    uses: DrDustinEdwards/devkit/.github/workflows/workflow-audit.yml@35b18b7800c99147a75f1fe35deb9c3339426415 # v1.1.2
